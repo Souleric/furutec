@@ -64,3 +64,36 @@ script is called over the web instead.
 **Headlines** — EITA writes some headlines in ALL CAPS. The script turns those
 into Title Case and keeps the abbreviations listed in `$KEEP_UPPER` in
 capitals. Add to that list if an abbreviation comes out wrong.
+
+## SEO setup
+
+**What every page carries** (built by `fx_build_seo()` in `editor/lib/render.php`)
+
+- Page title and description, a canonical address, and link-preview tags for
+  WhatsApp / LinkedIn / Facebook.
+- Favicons (`favicon.ico`, `assets/favicon-32.png`, `assets/apple-touch-icon.png`).
+- Structured business data Google reads: company name, logo, email, phone,
+  both addresses, social profiles and the parent company. It is filled from
+  the footer and Contact page content, so it follows edits made in the editor.
+
+**What the client can change** — each page in the editor has a section
+"Search engines & link sharing (SEO)": page title, description and the
+picture shown when the link is shared. Empty fields fall back to the defaults
+in `data/field-map.php`. The browser-tab title does not change in the live
+preview while typing; press "Refresh preview" or Publish to see it.
+
+**Site-level files**
+
+- `robots.txt` — lets search engines in, keeps them out of `/editor/`,
+  `/data/`, `/backups/`, `/cron/` and `/config/`.
+- `sitemap.xml` — lists the five pages. Publish rewrites it with today's date.
+- `.htaccess` — sends `www.furutec.com.my` to `furutec.com.my`.
+
+**If the domain ever changes**, update `fx_site_url()` in
+`editor/lib/render.php`, the Sitemap line in `robots.txt` and the redirect in
+`.htaccess`.
+
+**Not done here (needs the client's own accounts)** — Google Search Console
+and Bing Webmaster Tools (verify the site, submit
+`https://furutec.com.my/sitemap.xml`), Google Business Profile for both
+locations, and analytics.

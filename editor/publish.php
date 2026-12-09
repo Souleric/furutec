@@ -57,6 +57,22 @@ foreach ($fieldmap['pages'] as $page_id => $pageDef) {
     $publishedFiles[] = $pageDef['live_file'];
 }
 
+// Refresh sitemap.xml so search engines see today's date on every page.
+// Best-effort: a failure here must never fail the publish.
+if (function_exists('fx_site_url')) {
+    $smToday = date('Y-m-d');
+    $sm = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach ($fieldmap['pages'] as $smDef) {
+        $smFile = $smDef['live_file'];
+        $smLoc  = fx_site_url() . '/' . ($smFile === 'index.html' ? '' : fx_url_path($smFile));
+        $sm .= '  <url><loc>' . fx_escape($smLoc) . '</loc><lastmod>' . $smToday . '</lastmod></url>' . "\n";
+    }
+    $sm .= '</urlset>' . "\n";
+    $smPath = fx_live_path('sitemap.xml');
+    if (@file_put_contents($smPath . '.tmp', $sm, LOCK_EX) !== false) { @rename($smPath . '.tmp', $smPath); }
+}
+
 // Trim old backups by PUBLISH, not by filename.  Every publish (and every
 // restore's safety copy) writes one file per page sharing a timestamp, so
 // group by that timestamp and keep the newest 30 groups whole.  The old

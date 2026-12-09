@@ -1,0 +1,12 @@
+# furutec.com.my
+User-agent: *
+Allow: /
+Disallow: /editor/
+Disallow: /data/
+Disallow: /backups/
+Disallow: /cron/
+Disallow: /config/
+Disallow: /contact.php
+Disallow: /maintenance.html
+
+Sitemap: https://furutec.com.my/sitemap.xml

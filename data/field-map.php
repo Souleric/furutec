@@ -55,25 +55,25 @@ return array(
             'label'     => 'Homepage',
             'template'  => 'home.template.html',
             'live_file' => 'index.html',
-            'sections'  => array('hero', 'hero_certs', 'origin', 'facilities', 'company', 'product_overview', 'products', 'news', 'certs_cta', 'quote_cta'),
+            'sections'  => array('hero', 'hero_certs', 'origin', 'facilities', 'company', 'product_overview', 'products', 'news', 'certs_cta', 'quote_cta', 'seo_home'),
         ),
         'certificates' => array(
             'label'     => 'Certificates page',
             'template'  => 'certificates.template.html',
             'live_file' => 'portfolio.html',
-            'sections'  => array('cert_hero', 'cert_grid', 'cert_stand'),
+            'sections'  => array('cert_hero', 'cert_grid', 'cert_stand', 'seo_certificates'),
         ),
         'portfolio' => array(
             'label'     => 'Portfolio page',
             'template'  => 'portfolio.template.html',
             'live_file' => 'portfolio-track-record.html',
-            'sections'  => array('port_hero', 'port_grid'),
+            'sections'  => array('port_hero', 'port_grid', 'seo_portfolio'),
         ),
         'contact' => array(
             'label'     => 'Contact page',
             'template'  => 'contact.template.html',
             'live_file' => 'quote.html',
-            'sections'  => array('contact_hero', 'contact_form', 'contact_locations', 'contact_direct'),
+            'sections'  => array('contact_hero', 'contact_form', 'contact_locations', 'contact_direct', 'seo_contact'),
         ),
         'product' => array(
             'label'     => 'Product page',
@@ -82,7 +82,7 @@ return array(
             'sections'  => array(
                 'product_intro', 'product_nav', 'product_buttons',
                 'product_indoor', 'product_outdoor', 'product_datacenter',
-                'product_power', 'product_lighting',
+                'product_power', 'product_lighting', 'seo_product',
             ),
         ),
     ),
@@ -792,6 +792,56 @@ return array(
                     'diagram_2_video'       => array('type'=>'video','group'=>'Diagram · Right video','label'=>'Video (MP4)','max_mb'=>30),
                     'diagram_2_poster'      => array('type'=>'image','group'=>'Diagram · Right video','label'=>'Poster image','max_mb'=>3),
                 )
+            ),
+        ),
+
+        // ============ SEO (one section per page) ============
+        // What search engines and link previews (WhatsApp, LinkedIn, Facebook)
+        // show for each page.  render.php falls back to these defaults while a
+        // field is empty, so the pages are covered before anyone saves.
+        'seo_home' => array(
+            'label'   => 'Search engines & link sharing (SEO) — Homepage',
+            'summary' => 'The title and summary Google shows for this page, and the picture shown when its link is shared.',
+            'fields'  => array(
+                'title'       => array('type'=>'text','label'=>'Page title (browser tab and Google result)','help'=>'Aim for 50–60 characters. Put the most important words first.','default'=>'Furutec — Busduct Systems Manufacturer in Malaysia','max'=>70),
+                'description' => array('type'=>'textarea','label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'Furutec designs and manufactures type-tested busduct systems in Malaysia for data centres, commercial buildings and industrial power distribution.','rows'=>3,'max'=>200),
+                'share_image' => array('type'=>'image','label'=>'Picture shown when the link is shared','help'=>'Landscape, ideally 1200 × 630 px. Leave empty to use the homepage banner still.','max_mb'=>5),
+            ),
+        ),
+        'seo_product' => array(
+            'label'   => 'Search engines & link sharing (SEO) — Product page',
+            'summary' => 'The title and summary Google shows for this page, and the picture shown when its link is shared.',
+            'fields'  => array(
+                'title'       => array('type'=>'text','label'=>'Page title (browser tab and Google result)','help'=>'Aim for 50–60 characters. Put the most important words first.','default'=>'Busduct Products — Furutec Busduct Systems','max'=>70),
+                'description' => array('type'=>'textarea','label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'Explore Furutec indoor, outdoor, data centre and lighting busduct systems and the Intelligent Monitoring System: features, ratings and specifications.','rows'=>3,'max'=>200),
+                'share_image' => array('type'=>'image','label'=>'Picture shown when the link is shared','help'=>'Landscape, ideally 1200 × 630 px. Leave empty to use the homepage banner still.','max_mb'=>5),
+            ),
+        ),
+        'seo_certificates' => array(
+            'label'   => 'Search engines & link sharing (SEO) — Certificates page',
+            'summary' => 'The title and summary Google shows for this page, and the picture shown when its link is shared.',
+            'fields'  => array(
+                'title'       => array('type'=>'text','label'=>'Page title (browser tab and Google result)','help'=>'Aim for 50–60 characters. Put the most important words first.','default'=>'Certificates & Type Tests — Furutec Busduct Systems','max'=>70),
+                'description' => array('type'=>'textarea','label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'Furutec busduct systems are type-tested and certified to international standards. View our certificates from UL, DEKRA, Intertek, TÜV SÜD and SGS.','rows'=>3,'max'=>200),
+                'share_image' => array('type'=>'image','label'=>'Picture shown when the link is shared','help'=>'Landscape, ideally 1200 × 630 px. Leave empty to use the homepage banner still.','max_mb'=>5),
+            ),
+        ),
+        'seo_portfolio' => array(
+            'label'   => 'Search engines & link sharing (SEO) — Portfolio page',
+            'summary' => 'The title and summary Google shows for this page, and the picture shown when its link is shared.',
+            'fields'  => array(
+                'title'       => array('type'=>'text','label'=>'Page title (browser tab and Google result)','help'=>'Aim for 50–60 characters. Put the most important words first.','default'=>'Track Record & Projects — Furutec Busduct Systems','max'=>70),
+                'description' => array('type'=>'textarea','label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'The Furutec track record: busduct systems delivered for data centres, commercial buildings, public transport and healthcare projects.','rows'=>3,'max'=>200),
+                'share_image' => array('type'=>'image','label'=>'Picture shown when the link is shared','help'=>'Landscape, ideally 1200 × 630 px. Leave empty to use the homepage banner still.','max_mb'=>5),
+            ),
+        ),
+        'seo_contact' => array(
+            'label'   => 'Search engines & link sharing (SEO) — Contact page',
+            'summary' => 'The title and summary Google shows for this page, and the picture shown when its link is shared.',
+            'fields'  => array(
+                'title'       => array('type'=>'text','label'=>'Page title (browser tab and Google result)','help'=>'Aim for 50–60 characters. Put the most important words first.','default'=>'Contact & Quotation — Furutec Busduct Systems','max'=>70),
+                'description' => array('type'=>'textarea','label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'Contact Furutec Electrical for busduct enquiries, quotations and technical support. Sales office in Subang Jaya, manufacturing plant in Penang, Malaysia.','rows'=>3,'max'=>200),
+                'share_image' => array('type'=>'image','label'=>'Picture shown when the link is shared','help'=>'Landscape, ideally 1200 × 630 px. Leave empty to use the homepage banner still.','max_mb'=>5),
             ),
         ),
 

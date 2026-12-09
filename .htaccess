@@ -1,6 +1,14 @@
 # Site live since 2026-11-25. The maintenance block is in git history and in
 # ../htaccess-maintenance-backup-2026-11-25.txt should it be needed again.
 
+# One address for the site: send www.furutec.com.my to furutec.com.my so
+# search engines do not see two copies of every page.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^www\.furutec\.com\.my$ [NC]
+  RewriteRule ^ https://furutec.com.my%{REQUEST_URI} [R=301,L]
+</IfModule>
+
 # php -- BEGIN cPanel-generated handler, do not edit
 # Set the “ea-php73” package as the default “PHP” programming language.
 <IfModule mime_module>

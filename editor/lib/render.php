@@ -40,6 +40,113 @@ function fx_asset_url_v($v) {
     return is_file($file) ? $url . '?v=' . filemtime($file) : $url;
 }
 
+/** Public address of the live site (no trailing slash).  Used for canonical
+ *  links, link-preview tags, the sitemap and the structured business data. */
+function fx_site_url() { return 'https://furutec.com.my'; }
+
+/**
+ * Everything SEO-related that goes in <head> for one page: description,
+ * canonical link, link-preview (Open Graph / Twitter) tags, favicons and the
+ * structured business data Google reads (JSON-LD).
+ *
+ * Text comes from the page's "seo_<page>" editor section and falls back to
+ * the defaults in data/field-map.php while a field is empty.
+ * Returns array('title' => escaped title, 'head' => HTML).
+ */
+function fx_build_seo($page_id, $content) {
+    $fm       = fx_load_fieldmap();
+    $secKey   = 'seo_' . $page_id;
+    $defs     = isset($fm['sections'][$secKey]['fields']) ? $fm['sections'][$secKey]['fields'] : array();
+    $saved    = isset($content[$page_id][$secKey]) && is_array($content[$page_id][$secKey]) ? $content[$page_id][$secKey] : array();
+    $pick = function ($k) use ($saved, $defs) {
+        $v = isset($saved[$k]) ? trim((string)$saved[$k]) : '';
+        if ($v === '' && isset($defs[$k]['default'])) $v = (string)$defs[$k]['default'];
+        return trim(preg_replace('/\s+/u', ' ', $v));
+    };
+    $site  = fx_site_url();
+    $title = $pick('title');
+    if ($title === '') $title = 'Furutec Busduct Systems';
+    $desc  = $pick('description');
+
+    $live  = isset($fm['pages'][$page_id]['live_file']) ? $fm['pages'][$page_id]['live_file'] : '';
+    $url   = $site . '/' . (($live === 'index.html' || $live === '') ? '' : fx_url_path($live));
+
+    // Share picture: the one chosen in the editor, else the hero video still.
+    $img = isset($saved['share_image']) ? trim((string)$saved['share_image']) : '';
+    if ($img !== '' && (preg_match('#^(https?:)?//#i', $img) || $img[0] === '/')) $img = '';   // local library files only
+    if ($img === '' || !is_file(fx_base_path() . '/assets/' . $img)) $img = 'banner-video-2-poster.jpg';
+    $imgUrl = $site . '/assets/' . fx_url_path($img);
+
+    $shared = isset($content['shared']) ? $content['shared'] : array();
+    $nav    = isset($shared['nav'])    ? $shared['nav']    : array();
+    $ft     = isset($shared['footer']) ? $shared['footer'] : array();
+    $company = isset($ft['company_name']) && trim((string)$ft['company_name']) !== '' ? trim((string)$ft['company_name']) : 'Furutec Electrical Sdn Bhd';
+
+    $h  = '<meta name="description" content="' . fx_escape($desc) . '"/>' . "\n";
+    $h .= '<link rel="canonical" href="' . fx_escape($url) . '"/>' . "\n";
+    $h .= '<meta property="og:type" content="website"/>' . "\n";
+    $h .= '<meta property="og:site_name" content="Furutec Busduct System"/>' . "\n";
+    $h .= '<meta property="og:title" content="' . fx_escape($title) . '"/>' . "\n";
+    $h .= '<meta property="og:description" content="' . fx_escape($desc) . '"/>' . "\n";
+    $h .= '<meta property="og:url" content="' . fx_escape($url) . '"/>' . "\n";
+    $h .= '<meta property="og:image" content="' . fx_escape($imgUrl) . '"/>' . "\n";
+    $h .= '<meta name="twitter:card" content="summary_large_image"/>' . "\n";
+    $h .= '<meta name="twitter:title" content="' . fx_escape($title) . '"/>' . "\n";
+    $h .= '<meta name="twitter:description" content="' . fx_escape($desc) . '"/>' . "\n";
+    $h .= '<meta name="twitter:image" content="' . fx_escape($imgUrl) . '"/>' . "\n";
+    $h .= '<meta name="theme-color" content="#2E3192"/>' . "\n";
+    $h .= '<link rel="icon" href="favicon.ico" sizes="any"/>' . "\n";
+    $h .= '<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"/>' . "\n";
+    $h .= '<link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>' . "\n";
+
+    // ---- Structured business data (schema.org Organization) ----
+    $org = array(
+        '@type' => 'Organization',
+        '@id'   => $site . '/#organization',
+        'name'  => $company,
+        'url'   => $site . '/',
+        'logo'  => $site . '/assets/Logo.png',
+        'parentOrganization' => array('@type' => 'Organization', 'name' => 'EITA Resources Berhad', 'url' => 'https://eita.com.my/'),
+    );
+    if (isset($ft['email']) && trim((string)$ft['email']) !== '') $org['email'] = trim((string)$ft['email']);
+    $phone = isset($ft['phone']) && trim((string)$ft['phone']) !== '' ? $ft['phone'] : (isset($nav['phone']) ? $nav['phone'] : '');
+    if (trim((string)$phone) !== '') $org['telephone'] = trim((string)$phone);
+
+    $loc = isset($content['contact']['contact_locations']) && is_array($content['contact']['contact_locations']) ? $content['contact']['contact_locations'] : array();
+    $addresses = array();
+    foreach (array(1, 2) as $i) {
+        $a = isset($loc['loc_' . $i . '_addr']) ? trim(preg_replace('/\s*\r?\n\s*/', ' ', (string)$loc['loc_' . $i . '_addr'])) : '';
+        if ($a === '') continue;
+        $a = rtrim(preg_replace('/,?\s*Malaysia\.?\s*$/i', '', $a), " ,.");
+        $entry = array('@type' => 'PostalAddress', 'streetAddress' => $a, 'addressCountry' => 'MY');
+        $lbl = isset($loc['loc_' . $i . '_label']) ? trim((string)$loc['loc_' . $i . '_label']) : '';
+        if ($lbl !== '') $entry['name'] = $lbl;
+        $addresses[] = $entry;
+    }
+    if (count($addresses) === 1) $org['address'] = $addresses[0];
+    elseif (count($addresses) > 1) $org['address'] = $addresses;
+
+    $same = array();
+    foreach (array('social_facebook', 'social_linkedin', 'social_youtube') as $k) {
+        $u = isset($ft[$k]) ? trim((string)$ft[$k]) : '';
+        // Keep the profile address itself: drop any ?query and LinkedIn's /posts/ tab.
+        if (preg_match('#^https://#i', $u)) $same[] = preg_replace('#(/company/[^/]+/)posts/?$#i', '$1', preg_replace('/\?.*$/', '', $u));
+    }
+    if ($same) $org['sameAs'] = $same;
+
+    $graph = array($org);
+    if ($page_id === 'home') {
+        $graph[] = array('@type' => 'WebSite', '@id' => $site . '/#website', 'name' => 'Furutec Busduct System',
+                         'url' => $site . '/', 'publisher' => array('@id' => $site . '/#organization'));
+    }
+    $graph[] = array('@type' => 'WebPage', '@id' => $url . '#webpage', 'url' => $url, 'name' => $title,
+                     'description' => $desc, 'about' => array('@id' => $site . '/#organization'));
+    $json = fx_json_encode(array('@context' => 'https://schema.org', '@graph' => $graph));
+    $h .= '<script type="application/ld+json">' . str_replace('</', '<\/', $json) . '</script>';
+
+    return array('title' => fx_escape($title), 'head' => $h);
+}
+
 /**
  * Build the substitution map from content array.
  * Expects nested content: content['shared']['nav'|'footer'], content[$page_id][sections...]
@@ -49,6 +156,11 @@ function fx_build_substitutions($page_id, $content) {
 
     $shared = isset($content['shared']) ? $content['shared'] : array();
     $page   = isset($content[$page_id]) ? $content[$page_id] : array();
+
+    // -------- SEO: <title> and the tags that follow it in <head> --------
+    $seo = fx_build_seo($page_id, $content);
+    $s['SEO_TITLE'] = $seo['title'];
+    $s['SEO_HEAD']  = $seo['head'];
 
     // -------- SHARED: Nav --------
     $n = isset($shared['nav']) ? $shared['nav'] : array();
@@ -520,9 +632,16 @@ function fx_build_substitutions($page_id, $content) {
             for ($n = 1; $n <= $b['slides']; $n++) {
                 $img = isset($p['slide_'.$n.'_image']) ? trim((string)$p['slide_'.$n.'_image']) : '';
                 if ($img === '') continue;
+                // Image description: what the client typed, else the product
+                // name + position, so no gallery picture is left undescribed.
+                $alt = isset($p['slide_'.$n.'_alt']) ? trim((string)$p['slide_'.$n.'_alt']) : '';
+                if ($alt === '') {
+                    $pname = trim(preg_replace('/\s*\|\s*|\s*\r?\n\s*/', ' ', isset($p['title']) ? (string)$p['title'] : ''));
+                    if ($pname !== '') $alt = $pname . ' — image ' . (count($filled) + 1);
+                }
                 $filled[] = array(
                     'url' => fx_asset_url($img),
-                    'alt' => fx_escape(isset($p['slide_'.$n.'_alt']) ? $p['slide_'.$n.'_alt'] : ''),
+                    'alt' => fx_escape($alt),
                 );
             }
             $total = count($filled);
