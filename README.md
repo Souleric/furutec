@@ -43,9 +43,14 @@ There is no AI and no third-party service involved.
   asks the server to refresh. That web call does nothing if the copy is less
   than 6 hours old.
 
-**Cron job (cPanel > Cron Jobs)** — once a day at 6:15 am:
+**Cron job (cPanel > Cron Jobs)** — installed 9 Dec 2026, runs once a day at
+6:15 by the server's clock (the server appears to run on UTC, which makes it
+about 2:15 pm Malaysia time):
 
-    15 6 * * * /usr/local/bin/php /home/furutecc/public_html/cron/eita-news-sync.php >/dev/null 2>&1
+    15 6 * * * /usr/local/bin/php -q /home/furutecc/public_html/cron/eita-news-sync.php >/dev/null 2>&1 || curl -s -m 120 https://furutec.com.my/cron/eita-news-sync.php >/dev/null 2>&1
+
+The part after `||` is a fallback: if the command-line run fails, the same
+script is called over the web instead.
 
 **If the cards stop updating**
 
