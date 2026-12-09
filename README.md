@@ -21,3 +21,42 @@ Anything saved or published on the test copy stays on the test copy.
 - `editor/` — the PHP content editor (templates in `editor/templates/`, logic in `editor/lib/`)
 - `data/field-map.php` — what is editable; `data/content.php` — the saved content
 - `assets/` — images, videos, documents
+
+## EITA news feed (homepage "Events & Newsletter")
+
+The six cards on the homepage update themselves from the EITA group website.
+There is no AI and no third-party service involved.
+
+**How it works**
+
+1. `cron/eita-news-sync.php` asks EITA's public WordPress feed for the latest
+   3 News posts and 3 Events posts and saves them to `assets/eita-news.json`.
+2. A cPanel cron job runs that script once a day.
+3. The homepage reads `assets/eita-news.json` and fills the cards.
+
+**Safety nets**
+
+- If EITA's site is down or returns nothing usable, the last good copy is kept.
+- If the saved file is missing, the homepage shows the cards written into the
+  page template instead.
+- If the saved copy is more than 3 days old (the cron stopped), the homepage
+  asks the server to refresh. That web call does nothing if the copy is less
+  than 6 hours old.
+
+**Cron job (cPanel > Cron Jobs)** — once a day at 6:15 am:
+
+    15 6 * * * /usr/local/bin/php /home/furutecc/public_html/cron/eita-news-sync.php >/dev/null 2>&1
+
+**If the cards stop updating**
+
+- Open `https://furutec.com.my/assets/eita-news.json` and read `fetched_at`.
+- Open `https://furutec.com.my/cron/eita-news-sync.php`: it prints `fresh`
+  (copy is recent), `ok: ...` (just refreshed) or `failed: ...`.
+- Check that `https://eita.com.my/wp-json/wp/v2/posts` still opens. If EITA
+  rebuilds their website or renames the News / Events categories, update the
+  settings at the top of `cron/eita-news-sync.php` (feed address and the two
+  category ids, listed at `https://eita.com.my/wp-json/wp/v2/categories`).
+
+**Headlines** — EITA writes some headlines in ALL CAPS. The script turns those
+into Title Case and keeps the abbreviations listed in `$KEEP_UPPER` in
+capitals. Add to that list if an abbreviation comes out wrong.

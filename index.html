@@ -3852,6 +3852,54 @@ Monitoring</h3>
     </div>
   </div>
 </section>
+<!-- Events & Newsletter: fill the cards from assets/eita-news.json, which
+     cron/eita-news-sync.php refreshes from the EITA website once a day.
+     The cards written in the HTML above stay as the fallback when the file
+     is missing or unreadable.  No AI, no third-party service. -->
+<script>
+  (function eitaNews() {
+    var grids = document.querySelectorAll('.en-section .en-grid');
+    if (grids.length < 2 || !window.fetch) return;
+    var SYNC = 'cron/eita-news-sync.php';
+    function ping() { try { fetch(SYNC + '?t=' + Date.now(), { cache: 'no-store' }).catch(function () {}); } catch (e) {} }
+    function okUrl(u) { return typeof u === 'string' && /^https:\/\/([a-z0-9-]+\.)*eita\.com\.my\//i.test(u); }
+    function fill(grid, items) {
+      var tpl = grid.querySelector('.en-card');
+      if (!tpl || !items || !items.length) return;
+      var frag = document.createDocumentFragment(), n = 0;
+      for (var i = 0; i < items.length && n < 3; i++) {
+        var it = items[i];
+        if (!it || !it.title || !okUrl(it.url)) continue;
+        var card = tpl.cloneNode(true);
+        card.setAttribute('href', it.url);
+        var img = card.querySelector('.en-card-thumb img');
+        if (img) {
+          if (okUrl(it.image)) { img.setAttribute('src', it.image); img.setAttribute('alt', ''); }
+          else { img.parentNode.removeChild(img); }
+        }
+        var d = card.querySelector('.en-card-date');  if (d) d.textContent = it.date || '';
+        var h = card.querySelector('.en-card-title'); if (h) h.textContent = it.title;
+        frag.appendChild(card); n++;
+      }
+      if (!n) return;
+      while (grid.firstChild) grid.removeChild(grid.firstChild);
+      grid.appendChild(frag);
+    }
+    // The address changes once a day, so browsers pick up the daily refresh.
+    var day = new Date().toISOString().slice(0, 10);
+    fetch('assets/eita-news.json?d=' + day)
+      .then(function (r) { if (!r.ok) throw new Error('missing'); return r.json(); })
+      .then(function (data) {
+        fill(grids[0], data.news);
+        fill(grids[1], data.events);
+        // Safety net: if the daily cron stopped, ask the server to refresh.
+        var age = Date.now() - Date.parse(data.fetched_at || 0);
+        if (!(age < 3 * 24 * 3600 * 1000)) ping();
+      })
+      .catch(function () { ping(); });
+  })();
+</script>
+
 
 <!-- ============================================================
      GET IN TOUCH — Simple CTA with industrial background

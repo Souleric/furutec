@@ -39,3 +39,7 @@ media-swap-proof/
 
 # Editor template scratchpad drafts
 editor/templates/*.tmp
+# EITA news feed: generated on the server by cron/eita-news-sync.php
+assets/eita-news.json
+assets/eita-news.json.tmp
+assets/eita-news.lock
