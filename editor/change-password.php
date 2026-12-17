@@ -38,7 +38,7 @@ $csrf = fx_csrf_token();
 <body class="fx-login-body">
     <form class="fx-login-card" method="post" autocomplete="off" novalidate>
         <div class="fx-login-brand">Set a new password</div>
-        <div class="fx-login-sub">First-time login — please replace the default password.</div>
+        <div class="fx-login-sub"><?= fx_must_change_password() ? 'First-time login — please replace the default password.' : 'This replaces the password used to sign in to the editor.' ?></div>
 
         <?php if ($err !== ''): ?>
         <div class="fx-alert fx-alert-error"><?= fx_escape($err) ?></div>
@@ -60,6 +60,7 @@ $csrf = fx_csrf_token();
         <?php endif; ?>
 
         <div class="fx-login-foot">
+            <?php if (!fx_must_change_password()): ?><a href="index.php">Back to the editor</a> · <?php endif; ?>
             <a href="logout.php">Sign out</a>
         </div>
     </form>

@@ -968,6 +968,39 @@
           });
     });
 
+    // ---- PDF for a link field ---------------------------------------------
+    // Uploads the document, then puts its address in the link box next to the
+    // button.  The box is an ordinary text field, so saving is unchanged.
+    document.addEventListener('change', function (e) {
+        var input = e.target;
+        if (!input.classList || !input.classList.contains('fx-pdf-file')) return;
+        var file = input.files && input.files[0];
+        var wrap = input.closest('.fx-field');
+        var box  = wrap && wrap.querySelector('input.fx-track');
+        if (!file || !box) return;
+        if (file.size > 20 * 1024 * 1024) {
+            setStatus('File too large (max 20 MB)', 'is-err');
+            input.value = ''; return;
+        }
+        setBusy(true); setStatus('Uploading ' + file.name + '…', 'is-busy');
+        var form = new FormData();
+        form.append('file', file);
+        form.append('kind', 'pdf');
+        fetch('upload.php', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'X-CSRF': window.FX.csrf, 'X-Requested-With': 'fetch' },
+            body: form
+        }).then(function (r) { return r.json(); })
+          .catch(function () { return { ok: false, error: 'Upload failed' }; })
+          .then(function (r) {
+              setBusy(false); input.value = '';
+              if (!r.ok) { setStatus(r.error || 'Upload failed', 'is-err'); return; }
+              box.value = 'assets/' + r.filename;
+              box.dispatchEvent(new Event('input', { bubbles: true }));
+              setStatus('PDF uploaded · click Save to store', 'is-ok');
+          });
+    });
+
     function cssEsc(s) {
         if (window.CSS && CSS.escape) return CSS.escape(s);
         return String(s).replace(/[^a-zA-Z0-9_-]/g, '\\$&');

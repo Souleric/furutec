@@ -260,7 +260,7 @@ return array(
 
         'hero_certs' => array(
             'label'   => 'Homepage · Certification bar',
-            'summary' => '7 certification-mark logos shown in the white strip below the hero button.Up to 12 certification-mark logos in the white strip below the hero button. Empty slots are skipped.',
+            'summary' => 'Up to 12 certification-mark logos in the white strip below the hero button. Empty slots are skipped.',
             'preview_target' => '.ft-hero-cert-bar',
             'fields'  => array(
                 'show_bar' => array('type'=>'select','label'=>'Show this bar on the homepage','options'=>array('show'=>'Show','hide'=>'Hide'),'help'=>'Hide removes the whole white logo strip from the hero. Your logos stay saved and come back when you switch to Show.'),
@@ -368,7 +368,7 @@ return array(
                 'card_cta_label' => array('type'=>'text','group'=>'Cards','label'=>'Card link label','help'=>'The small label at the bottom of each of the 5 cards.','default'=>'Explore More','max'=>30),
                 'button_1_label' => array('type'=>'text','group'=>'Buttons','label'=>'Button 1 label','help'=>'Links to the product page.','default'=>'View All Products','max'=>40),
                 'button_2_label' => array('type'=>'text','group'=>'Buttons','label'=>'Button 2 label','default'=>'Request a Catalogue','max'=>40),
-                'button_2_url'   => array('type'=>'text','group'=>'Buttons','label'=>'Button 2 link','help'=>'Default is quote.html (the contact form). Can also be a PDF from the Media Library.','default'=>'quote.html','max'=>300),
+                'button_2_url'   => array('type'=>'text','pdf'=>true,'group'=>'Buttons','label'=>'Button 2 link','help'=>'Default is quote.html (the contact form). To open a PDF instead, click Upload PDF.','default'=>'quote.html','max'=>300),
                 'card_1_title'       => array('type'=>'text','group'=>'Card 1 · Indoor','label'=>'Card title','max'=>40),
                 'card_1_description' => array('type'=>'markdown','group'=>'Card 1 · Indoor','label'=>'Description','rows'=>4,'max'=>500),
                 'card_2_title'       => array('type'=>'text','group'=>'Card 2 · Outdoor','label'=>'Card title','max'=>40),
@@ -662,7 +662,7 @@ return array(
             'fields'  => array(
                 'contact_label'   => array('type'=>'text','preview_target'=>'.ps-btn-primary','default'=>'Contact Us','label'=>'Contact button label','help'=>'Shown on the main button. Each product\'s button already links to the contact form with that product pre-selected.','max'=>40),
                 'catalogue_label' => array('type'=>'text','preview_target'=>'.ps-btn-secondary','default'=>'Request a Catalogue','label'=>'Catalogue button label','help'=>'Shown next to the download icon.','max'=>40),
-                'catalogue_url'   => array('type'=>'text','preview_target'=>'.ps-btn-secondary','default'=>'quote.html','label'=>'Catalogue button link','help'=>'Where the catalogue button goes. Default is quote.html (the contact form). Can also be a PDF uploaded via the Media Library, e.g. assets/uploads/catalogue.pdf','max'=>300),
+                'catalogue_url'   => array('type'=>'text','pdf'=>true,'preview_target'=>'.ps-btn-secondary','default'=>'quote.html','label'=>'Catalogue button link','help'=>'Where the catalogue button goes. Default is quote.html (the contact form). To open a PDF instead, click Upload PDF.','max'=>300),
             ),
         ),
 

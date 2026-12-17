@@ -87,6 +87,16 @@ function fx_render_accordion($section_id, $data_prefix, $section_content, $secti
                                data-field="<?= fx_escape($fieldKey) ?>"
                                value="<?= fx_escape($val) ?>"
                                maxlength="<?= $max ?>"/>
+                        <?php if (!empty($fdef['pdf'])):
+                            // Link fields that may point at a document: uploads the
+                            // PDF and fills the box with its address (editor.js). ?>
+                        <span class="fx-pdf-row">
+                            <label class="fx-btn fx-btn-small fx-upload-btn">
+                                Upload PDF
+                                <input type="file" class="fx-pdf-file" accept="application/pdf,.pdf" hidden/>
+                            </label>
+                        </span>
+                        <?php endif; ?>
                     <?php elseif ($type === 'select'): ?>
                         <select class="fx-input fx-select fx-track" data-field="<?= fx_escape($fieldKey) ?>">
                             <?php
@@ -209,7 +219,7 @@ $firstPageId = array_keys($pages)[0];
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <title>Furutec Editor</title>
-    <link rel="stylesheet" href="assets/editor.css?v=30"/>
+    <link rel="stylesheet" href="assets/editor.css?v=31"/>
     <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%232E3192'/><text x='50' y='72' text-anchor='middle' font-family='-apple-system,Arial,sans-serif' font-weight='800' font-size='62' fill='white'>F</text></svg>"/>
     <meta name="robots" content="noindex, nofollow"/>
 </head>
@@ -232,6 +242,7 @@ $firstPageId = array_keys($pages)[0];
                 id="fx-publish"
                 <?= $publishingEnabled ? '' : 'disabled aria-disabled="true"' ?>
                 title="<?= $publishingEnabled ? 'Push your saved draft to the live website so visitors can see it. Every publish keeps a backup you can undo with Restore previous.' : 'Publishing is temporarily disabled by the site administrator. Save draft still works — contact Eric to re-enable Publish.' ?>">Publish<?= $publishingEnabled ? '' : ' (disabled)' ?></button>
+        <a class="fx-btn fx-btn-link" href="change-password.php">Change password</a>
         <a class="fx-btn fx-btn-link" href="logout.php">Sign out</a>
     </div>
 </header>
@@ -496,6 +507,6 @@ window.FX = {
     publishingEnabled: <?= $publishingEnabled ? 'true' : 'false' ?>
 };
 </script>
-<script src="assets/editor.js?v=30"></script>
+<script src="assets/editor.js?v=31"></script>
 </body>
 </html>

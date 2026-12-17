@@ -331,6 +331,7 @@ a:hover { text-decoration: underline; }
     max-width: 240px;
 }
 .fx-upload-btn { position: relative; overflow: hidden; }
+.fx-pdf-row { display: block; margin-top: 8px; }
 
 /* ---- Preview ---- */
 .fx-preview-wrap {

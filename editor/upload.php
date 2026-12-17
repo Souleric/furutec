@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') fx_json_response(array('ok' => false,
 
 if (empty($_FILES['file'])) fx_json_response(array('ok' => false, 'error' => 'No file received.'));
 $kind = isset($_POST['kind']) ? $_POST['kind'] : '';
-if ($kind !== 'image' && $kind !== 'video') fx_json_response(array('ok' => false, 'error' => 'Bad file kind.'));
+if ($kind !== 'image' && $kind !== 'video' && $kind !== 'pdf') fx_json_response(array('ok' => false, 'error' => 'Bad file kind.'));
 
 $file = $_FILES['file'];
 if ((isset($file['error']) ? $file['error'] : UPLOAD_ERR_OK) !== UPLOAD_ERR_OK) {
@@ -18,7 +18,7 @@ if ((isset($file['error']) ? $file['error'] : UPLOAD_ERR_OK) !== UPLOAD_ERR_OK) 
 }
 
 // Size cap.
-$maxMb = ($kind === 'video') ? 30 : 5;
+$maxMb = ($kind === 'video') ? 30 : (($kind === 'pdf') ? 20 : 5);
 if ((int)$file['size'] > $maxMb * 1024 * 1024) {
     fx_json_response(array('ok' => false, 'error' => 'File too large. Max ' . $maxMb . ' MB.'));
 }
@@ -26,7 +26,7 @@ if ((int)$file['size'] > $maxMb * 1024 * 1024) {
 // Extension + MIME whitelist.
 $allowed = ($kind === 'video')
     ? array('mp4' => 'video/mp4')
-    : array('jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp');
+    : ($kind === 'pdf' ? array('pdf' => 'application/pdf') : array('jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'));
 
 $origName = isset($file['name']) ? $file['name'] : 'upload';
 $dot = strrpos($origName, '.');
