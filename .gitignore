@@ -43,3 +43,6 @@ editor/templates/*.tmp
 assets/eita-news.json
 assets/eita-news.json.tmp
 assets/eita-news.lock
+
+# One-time editor password reset code (server only)
+config/reset-password.txt

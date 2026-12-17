@@ -4,14 +4,24 @@ fx_require_login(true);  // allow this specific page even if must_change_passwor
 
 $err = '';
 $ok  = false;
+$lock = 'change|' . fx_client_ip();   // separate from the sign-in lockout
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!fx_csrf_check(isset($_POST['csrf']) ? $_POST['csrf'] : '')) {
         $err = 'Session expired. Refresh the page and try again.';
     } else {
+        $cur  = isset($_POST['cur'])  ? (string)$_POST['cur']  : '';
+        $cfg  = fx_config();
         $new  = isset($_POST['new'])  ? (string)$_POST['new']  : '';
         $conf = isset($_POST['conf']) ? (string)$_POST['conf'] : '';
-        if (strlen($new) < 10) {
+        // Being signed in isn't enough: an unattended computer must not be
+        // able to lock everyone else out.
+        if (fx_login_is_locked($lock)) {
+            $err = 'Too many failed attempts. Try again in a few minutes.';
+        } elseif (!password_verify($cur, $cfg['admin_pass_hash'])) {
+            fx_login_record_failure($lock);
+            $err = 'The current password is not correct.';
+        } elseif (strlen($new) < 10) {
             $err = 'Password must be at least 10 characters.';
         } elseif ($new !== $conf) {
             $err = 'Passwords do not match.';
@@ -20,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (!fx_change_password($new)) {
             $err = 'Could not save the new password. Check that /config is writable.';
         } else {
+            fx_login_clear_failures($lock);
             $ok = true;
         }
     }
@@ -48,8 +59,12 @@ $csrf = fx_csrf_token();
         <?php else: ?>
 
         <label class="fx-field">
+            <span class="fx-field-label">Current password</span>
+            <input class="fx-input" type="password" name="cur" required autofocus/>
+        </label>
+        <label class="fx-field">
             <span class="fx-field-label">New password (10+ characters)</span>
-            <input class="fx-input" type="password" name="new" required minlength="10" autofocus/>
+            <input class="fx-input" type="password" name="new" required minlength="10"/>
         </label>
         <label class="fx-field">
             <span class="fx-field-label">Confirm new password</span>

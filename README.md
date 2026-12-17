@@ -97,3 +97,13 @@ preview while typing; press "Refresh preview" or Publish to see it.
 and Bing Webmaster Tools (verify the site, submit
 `https://furutec.com.my/sitemap.xml`), Google Business Profile for both
 locations, and analytics.
+
+## Forgotten editor password
+
+Needs hosting access (cPanel File Manager or FTP). Nobody can read the old password; it is stored as a hash.
+
+1. In the website's `config/` folder, create `reset-password.txt`.
+2. Type a code of your own in it (8 characters or more) and save.
+3. Within one hour, open `/editor/reset-password.php`, enter the code and choose a new password.
+
+The page deletes the file once the password is changed, and shows the username. `config/` is never served to visitors.

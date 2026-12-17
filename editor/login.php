@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </label>
         <button type="submit" class="fx-btn fx-btn-primary fx-btn-block">Sign in</button>
         <div class="fx-login-foot">
-            <?= $demo ? 'This is a test copy — changes here never reach the live website.' : 'Trouble signing in? Contact your website administrator.' ?>
+            <?= $demo ? 'This is a test copy — changes here never reach the live website.' : '<a href="reset-password.php">Forgot the password?</a>' ?>
         </div>
     </form>
 </body>
