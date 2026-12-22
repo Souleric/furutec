@@ -95,9 +95,9 @@ function fx_build_seo($page_id, $content) {
     $h .= '<meta name="twitter:description" content="' . fx_escape($desc) . '"/>' . "\n";
     $h .= '<meta name="twitter:image" content="' . fx_escape($imgUrl) . '"/>' . "\n";
     $h .= '<meta name="theme-color" content="#2E3192"/>' . "\n";
-    $h .= '<link rel="icon" href="favicon.ico" sizes="any"/>' . "\n";
-    $h .= '<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"/>' . "\n";
-    $h .= '<link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>' . "\n";
+    $h .= '<link rel="icon" href="favicon.ico?v=2" sizes="any"/>' . "\n";
+    $h .= '<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2"/>' . "\n";
+    $h .= '<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2"/>' . "\n";
 
     // ---- Structured business data (schema.org Organization) ----
     $org = array(
