@@ -23,6 +23,17 @@ function fx_markdown_to_html($text) {
 }
 
 /**
+ * Paragraph text typed in a larger editor box, as safe HTML: escaped,
+ * **bold** turned into <strong>, and each line break typed with Enter
+ * turned into <br/>.  Blank lines at the very start or end are dropped.
+ */
+function fx_rich($text) {
+    $t = str_replace(array("\r\n", "\r"), "\n", (string)$text);
+    $t = trim($t, "\n");
+    return str_replace("\n", "<br/>", fx_markdown_to_html($t));
+}
+
+/**
  * Hand-rolled JSON encoder for the small responses this app returns.
  * Handles: null, bool, int, float, strings, sequential arrays, associative arrays.
  * Everything else becomes null.  UTF-8-safe.

@@ -29,7 +29,7 @@ if (!function_exists('fx_gallery_fields')) {
         $out = array();
         for ($i = 1; $i <= $count; $i++) {
             $out["feature_{$i}"] = array(
-                'type'=>'lines','group'=>'Key features / capabilities','label'=>"Item $i",'help'=>($i === 1 ? 'Press Enter inside any item to start a new line. Blank items are not shown.' : ''),'max'=>200,
+                'type'=>'lines','group'=>'Key features / capabilities','label'=>"Item $i",'help'=>($i === 1 ? 'Press Enter inside any item to start a new line. Wrap words in **double asterisks** to make them bold. Blank items are not shown.' : ''),'max'=>200,
             );
         }
         return $out;
@@ -41,7 +41,7 @@ if (!function_exists('fx_gallery_fields')) {
                 'type'=>'text','group'=>"Spec row $i",'label'=>'Label','max'=>60,
             );
             $out["spec_{$i}_value"] = array(
-                'type'=>'lines','group'=>"Spec row $i",'label'=>'Value','help'=>($i === 1 ? 'Press Enter inside any value to start a new line. A row shows once it has both a label and a value.' : ''),'max'=>200,
+                'type'=>'lines','group'=>"Spec row $i",'label'=>'Value','help'=>($i === 1 ? 'Press Enter inside any value to start a new line. Wrap words in **double asterisks** to make them bold. A row shows once it has both a label and a value.' : ''),'max'=>200,
             );
         }
         return $out;
@@ -678,7 +678,7 @@ return array(
                     'tag_label'     => array('type'=>'text','group'=>'Content panel','label'=>'Tag pill label','max'=>30),
                     'title'         => array('type'=>'text','group'=>'Content panel','label'=>'Product title','max'=>80),
                     'subtitle'      => array('type'=>'text','group'=>'Content panel','label'=>'Subtitle (italic)','max'=>120),
-                    'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','help'=>'Press Enter where you want a new line.','rows'=>4,'max'=>600),
+                    'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','rows'=>4,'max'=>600),
                 ),
                 // Gallery — 5 slides
                 fx_gallery_fields(10),
@@ -707,7 +707,7 @@ return array(
                     'tag_label'     => array('type'=>'text','group'=>'Content panel','label'=>'Tag pill label','max'=>30),
                     'title'         => array('type'=>'text','group'=>'Content panel','label'=>'Product title','max'=>80),
                     'subtitle'      => array('type'=>'text','group'=>'Content panel','label'=>'Subtitle (italic)','max'=>120),
-                    'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','help'=>'Press Enter where you want a new line.','rows'=>4,'max'=>600),
+                    'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','rows'=>4,'max'=>600),
                 ),
                 fx_gallery_fields(10),
                 fx_feature_fields(10),
@@ -732,7 +732,7 @@ return array(
                     'tag_label'     => array('type'=>'text','group'=>'Content panel','label'=>'Tag pill label','max'=>30),
                     'title'         => array('type'=>'text','group'=>'Content panel','label'=>'Product title','max'=>80),
                     'subtitle'      => array('type'=>'text','group'=>'Content panel','label'=>'Subtitle (italic)','max'=>120),
-                    'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','help'=>'Press Enter where you want a new line.','rows'=>4,'max'=>800),
+                    'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','rows'=>4,'max'=>800),
                 ),
                 fx_gallery_fields(10),
                 fx_feature_fields(10),
@@ -757,7 +757,7 @@ return array(
                     'tag_label'     => array('type'=>'text','group'=>'Content panel','label'=>'Tag pill label','max'=>30),
                     'title'         => array('type'=>'text','group'=>'Content panel','label'=>'Product title','max'=>80),
                     'subtitle'      => array('type'=>'text','group'=>'Content panel','label'=>'Subtitle (italic)','max'=>120),
-                    'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','help'=>'Press Enter where you want a new line.','rows'=>5,'max'=>800),
+                    'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','rows'=>5,'max'=>800),
                 ),
                 fx_gallery_fields(10),
                 fx_feature_fields(10),  // Power section uses "Key Capabilities" label
@@ -777,7 +777,7 @@ return array(
                     'tag_label'     => array('type'=>'text','group'=>'Content panel','label'=>'Tag pill label','max'=>30),
                     'title'         => array('type'=>'text','group'=>'Content panel','label'=>'Product title','max'=>80),
                     'subtitle'      => array('type'=>'text','group'=>'Content panel','label'=>'Subtitle (italic)','max'=>120),
-                    'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','help'=>'Press Enter where you want a new line.','rows'=>4,'max'=>800),
+                    'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','rows'=>4,'max'=>800),
                 ),
                 fx_gallery_fields(10),
                 fx_feature_fields(10),
@@ -804,7 +804,7 @@ return array(
             'summary' => 'The title and summary Google shows for this page, and the picture shown when its link is shared.',
             'fields'  => array(
                 'title'       => array('type'=>'text','label'=>'Page title (browser tab and Google result)','help'=>'Aim for 50–60 characters. Put the most important words first.','default'=>'Furutec — Busduct Systems Manufacturer in Malaysia','max'=>70),
-                'description' => array('type'=>'textarea','label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'Furutec designs and manufactures type-tested busduct systems in Malaysia for data centres, commercial buildings and industrial power distribution.','rows'=>3,'max'=>200),
+                'description' => array('type'=>'textarea','plain'=>true,'label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'Furutec designs and manufactures type-tested busduct systems in Malaysia for data centres, commercial buildings and industrial power distribution.','rows'=>3,'max'=>200),
                 'share_image' => array('type'=>'image','label'=>'Picture shown when the link is shared','help'=>'Landscape, ideally 1200 × 630 px. Leave empty to use the homepage banner still.','max_mb'=>5),
             ),
         ),
@@ -813,7 +813,7 @@ return array(
             'summary' => 'The title and summary Google shows for this page, and the picture shown when its link is shared.',
             'fields'  => array(
                 'title'       => array('type'=>'text','label'=>'Page title (browser tab and Google result)','help'=>'Aim for 50–60 characters. Put the most important words first.','default'=>'Busduct Products — Furutec Busduct Systems','max'=>70),
-                'description' => array('type'=>'textarea','label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'Explore Furutec indoor, outdoor, data centre and lighting busduct systems and the Intelligent Monitoring System: features, ratings and specifications.','rows'=>3,'max'=>200),
+                'description' => array('type'=>'textarea','plain'=>true,'label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'Explore Furutec indoor, outdoor, data centre and lighting busduct systems and the Intelligent Monitoring System: features, ratings and specifications.','rows'=>3,'max'=>200),
                 'share_image' => array('type'=>'image','label'=>'Picture shown when the link is shared','help'=>'Landscape, ideally 1200 × 630 px. Leave empty to use the homepage banner still.','max_mb'=>5),
             ),
         ),
@@ -822,7 +822,7 @@ return array(
             'summary' => 'The title and summary Google shows for this page, and the picture shown when its link is shared.',
             'fields'  => array(
                 'title'       => array('type'=>'text','label'=>'Page title (browser tab and Google result)','help'=>'Aim for 50–60 characters. Put the most important words first.','default'=>'Certificates & Type Tests — Furutec Busduct Systems','max'=>70),
-                'description' => array('type'=>'textarea','label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'Furutec busduct systems are type-tested and certified to international standards. View our certificates from UL, DEKRA, Intertek, TÜV SÜD and SGS.','rows'=>3,'max'=>200),
+                'description' => array('type'=>'textarea','plain'=>true,'label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'Furutec busduct systems are type-tested and certified to international standards. View our certificates from UL, DEKRA, Intertek, TÜV SÜD and SGS.','rows'=>3,'max'=>200),
                 'share_image' => array('type'=>'image','label'=>'Picture shown when the link is shared','help'=>'Landscape, ideally 1200 × 630 px. Leave empty to use the homepage banner still.','max_mb'=>5),
             ),
         ),
@@ -831,7 +831,7 @@ return array(
             'summary' => 'The title and summary Google shows for this page, and the picture shown when its link is shared.',
             'fields'  => array(
                 'title'       => array('type'=>'text','label'=>'Page title (browser tab and Google result)','help'=>'Aim for 50–60 characters. Put the most important words first.','default'=>'Track Record & Projects — Furutec Busduct Systems','max'=>70),
-                'description' => array('type'=>'textarea','label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'The Furutec track record: busduct systems delivered for data centres, commercial buildings, public transport and healthcare projects.','rows'=>3,'max'=>200),
+                'description' => array('type'=>'textarea','plain'=>true,'label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'The Furutec track record: busduct systems delivered for data centres, commercial buildings, public transport and healthcare projects.','rows'=>3,'max'=>200),
                 'share_image' => array('type'=>'image','label'=>'Picture shown when the link is shared','help'=>'Landscape, ideally 1200 × 630 px. Leave empty to use the homepage banner still.','max_mb'=>5),
             ),
         ),
@@ -840,7 +840,7 @@ return array(
             'summary' => 'The title and summary Google shows for this page, and the picture shown when its link is shared.',
             'fields'  => array(
                 'title'       => array('type'=>'text','label'=>'Page title (browser tab and Google result)','help'=>'Aim for 50–60 characters. Put the most important words first.','default'=>'Contact & Quotation — Furutec Busduct Systems','max'=>70),
-                'description' => array('type'=>'textarea','label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'Contact Furutec Electrical for busduct enquiries, quotations and technical support. Sales office in Subang Jaya, manufacturing plant in Penang, Malaysia.','rows'=>3,'max'=>200),
+                'description' => array('type'=>'textarea','plain'=>true,'label'=>'Summary shown under the title in Google','help'=>'One or two sentences, about 150 characters. Describe what this page offers.','default'=>'Contact Furutec Electrical for busduct enquiries, quotations and technical support. Sales office in Subang Jaya, manufacturing plant in Penang, Malaysia.','rows'=>3,'max'=>200),
                 'share_image' => array('type'=>'image','label'=>'Picture shown when the link is shared','help'=>'Landscape, ideally 1200 × 630 px. Leave empty to use the homepage banner still.','max_mb'=>5),
             ),
         ),

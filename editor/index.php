@@ -132,8 +132,8 @@ function fx_render_accordion($section_id, $data_prefix, $section_content, $secti
                                   data-field="<?= fx_escape($fieldKey) ?>"
                                   rows="<?= $rows ?>"
                                   maxlength="<?= $max ?>"><?= fx_escape($val) ?></textarea>
-                        <?php if ($type === 'markdown'): ?>
-                            <span class="fx-hint">Tip: wrap text in <code>**double asterisks**</code> to make it <strong>bold</strong>.</span>
+                        <?php if (empty($fdef['plain'])): ?>
+                            <span class="fx-hint">Tip: press Enter for a new line. Wrap words in <code>**double asterisks**</code> to make them <strong>bold</strong>.</span>
                         <?php endif; ?>
                     <?php elseif ($type === 'image' || $type === 'video'):
                         // Slots whose CSS crops the image (background-size/object-fit

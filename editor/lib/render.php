@@ -24,7 +24,7 @@ function fx_asset_url($v) {
  */
 function fx_lines($text) {
     $parts = preg_split('/\s*\|\s*|\r?\n/', (string)$text);
-    return implode('<br/>', array_map('fx_escape', $parts));
+    return implode('<br/>', array_map('fx_markdown_to_html', $parts));
 }
 
 /**
@@ -115,7 +115,7 @@ function fx_build_seo($page_id, $content) {
     $loc = isset($content['contact']['contact_locations']) && is_array($content['contact']['contact_locations']) ? $content['contact']['contact_locations'] : array();
     $addresses = array();
     foreach (array(1, 2) as $i) {
-        $a = isset($loc['loc_' . $i . '_addr']) ? trim(preg_replace('/\s*\r?\n\s*/', ' ', (string)$loc['loc_' . $i . '_addr'])) : '';
+        $a = isset($loc['loc_' . $i . '_addr']) ? trim(preg_replace('/\s*\r?\n\s*/', ' ', str_replace('**', '', (string)$loc['loc_' . $i . '_addr']))) : '';
         if ($a === '') continue;
         $a = rtrim(preg_replace('/,?\s*Malaysia\.?\s*$/i', '', $a), " ,.");
         $entry = array('@type' => 'PostalAddress', 'streetAddress' => $a, 'addressCountry' => 'MY');
@@ -248,7 +248,7 @@ function fx_build_substitutions($page_id, $content) {
         $ftCo .= '<li style="margin-bottom:10px;"><a href="' . fx_escape($url) . '" style="color:rgba(255,255,255,0.6);font-size:14px;text-decoration:none;">' . fx_escape($lbl) . '</a></li>' . "\n";
     }
     $s['FT_COMPANY_LINKS_HTML'] = $ftCo;
-    $s['FT_TAGLINE'] = fx_escape((isset($ft['tagline']) && trim((string)$ft['tagline']) !== '') ? $ft['tagline'] : 'Engineering The Future Of Power Distribution — Reliable, Efficient, And Built For Demanding Environments Worldwide.');
+    $s['FT_TAGLINE'] = fx_rich((isset($ft['tagline']) && trim((string)$ft['tagline']) !== '') ? $ft['tagline'] : 'Engineering The Future Of Power Distribution — Reliable, Efficient, And Built For Demanding Environments Worldwide.');
     $legalDefaults = array(1=>array('Privacy Policy','#'), 2=>array('Terms & Conditions','#'), 3=>array('Sitemap','#'));
     foreach ($legalDefaults as $i => $d) {
         $lbl = isset($ft["legal_{$i}_label"]) ? trim((string)$ft["legal_{$i}_label"]) : '';
@@ -281,7 +281,7 @@ function fx_build_substitutions($page_id, $content) {
         $s['HERO_BG_VIDEO_URL'] = fx_url_path(isset($hero['bg_video']) ? $hero['bg_video'] : '');
         $s['HERO_HEADLINE_1']   = fx_escape(isset($hero['headline_1']) ? $hero['headline_1'] : '');
         $s['HERO_HEADLINE_2']   = fx_escape(isset($hero['headline_2']) ? $hero['headline_2'] : '');
-        $s['HERO_LEDE']         = fx_escape(isset($hero['lede']) ? $hero['lede'] : '');
+        $s['HERO_LEDE']         = fx_rich(isset($hero['lede']) ? $hero['lede'] : '');
         $s['HERO_BUTTON_LABEL'] = fx_escape((isset($hero['button_label']) && trim((string)$hero['button_label']) !== '') ? $hero['button_label'] : 'Discover More');
         $s['HERO_BUTTON_URL']   = fx_escape((isset($hero['button_url']) && trim((string)$hero['button_url']) !== '') ? $hero['button_url'] : 'product.html');
         $hc = isset($page['hero_certs']) ? $page['hero_certs'] : array();
@@ -406,7 +406,7 @@ function fx_build_substitutions($page_id, $content) {
         $o = isset($page['origin']) ? $page['origin'] : array();
         $s['ORIGIN_EYEBROW']    = fx_escape(isset($o['eyebrow']) ? $o['eyebrow'] : '');
         $s['ORIGIN_HEADING']    = fx_escape(isset($o['heading']) ? $o['heading'] : '');
-        $s['ORIGIN_BODY']       = fx_escape(isset($o['body'])    ? $o['body']    : '');
+        $s['ORIGIN_BODY']       = fx_rich(isset($o['body'])    ? $o['body']    : '');
         $s['ORIGIN_VIDEO_URL']  = fx_url_path(isset($o['video']) ? $o['video']   : '');
         $s['ORIGIN_POSTER_URL'] = fx_url_path(isset($o['poster'])? $o['poster']  : '');
         $s['ORIGIN_CAPTION']    = fx_escape(isset($o['caption']) ? $o['caption'] : '');
@@ -441,8 +441,8 @@ function fx_build_substitutions($page_id, $content) {
         $s['CMP_HEADING_1']    = fx_escape(isset($c['heading_1']) ? $c['heading_1'] : '');
         $s['CMP_HEADING_2']    = fx_escape(isset($c['heading_2']) ? $c['heading_2'] : '');
         $s['CMP_HEADING_3']    = fx_escape(isset($c['heading_3']) ? $c['heading_3'] : '');
-        $s['CMP_BODY_1']       = fx_escape(isset($c['body_1'])    ? $c['body_1']    : '');
-        $s['CMP_BODY_2']       = fx_escape(isset($c['body_2'])    ? $c['body_2']    : '');
+        $s['CMP_BODY_1']       = fx_rich(isset($c['body_1'])    ? $c['body_1']    : '');
+        $s['CMP_BODY_2']       = fx_rich(isset($c['body_2'])    ? $c['body_2']    : '');
         $s['CMP_BUTTON_LABEL'] = fx_escape(isset($c['button_label']) ? $c['button_label'] : '');
         $s['CMP_BUTTON_URL']   = fx_escape(isset($c['button_url'])   ? $c['button_url']   : '#');
 
@@ -452,7 +452,7 @@ function fx_build_substitutions($page_id, $content) {
         $s['POV_HEADING_1']       = fx_escape(isset($po['heading_1'])       ? $po['heading_1']       : '');
         $s['POV_HEADING_ACCENT']  = fx_escape(isset($po['heading_accent'])  ? $po['heading_accent']  : '');
         $s['POV_HEADING_2']       = fx_escape(isset($po['heading_2'])       ? $po['heading_2']       : '');
-        $s['POV_SUBTITLE']        = fx_escape(isset($po['subtitle'])        ? $po['subtitle']        : '');
+        $s['POV_SUBTITLE']        = fx_rich(isset($po['subtitle'])        ? $po['subtitle']        : '');
         $s['POV_DIAGRAM_URL']     = fx_asset_url(isset($po['diagram'])      ? $po['diagram']         : '');
         for ($i = 1; $i <= 5; $i++) {
             $s["POV_CARD_{$i}_TITLE_JS"] = fx_js_string(isset($po["card_{$i}_title"]) ? $po["card_{$i}_title"] : '');
@@ -469,7 +469,7 @@ function fx_build_substitutions($page_id, $content) {
         $s['PRODUCTS_EYEBROW']   = fx_escape(isset($p['section_eyebrow'])   ? $p['section_eyebrow']   : '');
         $s['PRODUCTS_HEADING_1'] = fx_escape(isset($p['section_heading_1']) ? $p['section_heading_1'] : '');
         $s['PRODUCTS_HEADING_2'] = fx_escape(isset($p['section_heading_2']) ? $p['section_heading_2'] : '');
-        $s['PRODUCTS_SUBTITLE']  = fx_escape(isset($p['section_subtitle'])  ? $p['section_subtitle']  : '');
+        $s['PRODUCTS_SUBTITLE']  = fx_rich(isset($p['section_subtitle'])  ? $p['section_subtitle']  : '');
         // Buttons under the intro (fallbacks keep an older content.php rendering).
         $pb1 = isset($p['button_1_label']) ? trim((string)$p['button_1_label']) : '';
         $pb2 = isset($p['button_2_label']) ? trim((string)$p['button_2_label']) : '';
@@ -491,7 +491,7 @@ function fx_build_substitutions($page_id, $content) {
             $tKey = "card_{$i}_title";
             $dKey = "card_{$i}_description";
             $s["PRODUCT_{$i}_TITLE"]            = fx_escape(isset($p[$tKey]) ? $p[$tKey] : '');
-            $s["PRODUCT_{$i}_DESCRIPTION_HTML"] = fx_markdown_to_html(isset($p[$dKey]) ? $p[$dKey] : '');
+            $s["PRODUCT_{$i}_DESCRIPTION_HTML"] = fx_rich(isset($p[$dKey]) ? $p[$dKey] : '');
         }
 
         // Certs & Portfolio CTA
@@ -509,7 +509,7 @@ function fx_build_substitutions($page_id, $content) {
         $s['QUOTE_EYEBROW']      = fx_escape(isset($q['eyebrow'])     ? $q['eyebrow']     : '');
         $s['QUOTE_HEADING_1']    = fx_escape(isset($q['heading_1'])   ? $q['heading_1']   : '');
         $s['QUOTE_HEADING_2']    = fx_escape(isset($q['heading_2'])   ? $q['heading_2']   : '');
-        $s['QUOTE_LEDE']         = fx_escape(isset($q['lede'])        ? $q['lede']        : '');
+        $s['QUOTE_LEDE']         = fx_rich(isset($q['lede'])        ? $q['lede']        : '');
         $s['QUOTE_BUTTON_LABEL'] = fx_escape(isset($q['button_label']) ? $q['button_label'] : '');
     }
 
@@ -521,7 +521,7 @@ function fx_build_substitutions($page_id, $content) {
         $s['CH_EYEBROW']   = fx_escape(isset($h['eyebrow'])   ? $h['eyebrow']   : '');
         $s['CH_HEADING_1'] = fx_escape(isset($h['heading_1']) ? $h['heading_1'] : '');
         $s['CH_HEADING_2'] = fx_escape(isset($h['heading_2']) ? $h['heading_2'] : '');
-        $s['CH_SUBTITLE']  = fx_escape(isset($h['subtitle'])  ? $h['subtitle']  : '');
+        $s['CH_SUBTITLE']  = fx_rich(isset($h['subtitle'])  ? $h['subtitle']  : '');
 
         $g = isset($page['cert_grid']) ? $page['cert_grid'] : array();
         for ($i = 1; $i <= 9; $i++) {
@@ -532,7 +532,7 @@ function fx_build_substitutions($page_id, $content) {
 
         $cs = isset($page['cert_stand']) ? $page['cert_stand'] : array();
         $s['CS_HEADING']   = fx_escape(isset($cs['heading']) ? $cs['heading'] : '');
-        $s['CS_BODY']      = fx_escape(isset($cs['body'])    ? $cs['body']    : '');
+        $s['CS_BODY']      = fx_rich(isset($cs['body'])    ? $cs['body']    : '');
         $s['CS_CTA_LABEL'] = fx_escape(isset($cs['cta_label']) ? $cs['cta_label'] : '');
     }
 
@@ -544,14 +544,14 @@ function fx_build_substitutions($page_id, $content) {
         $s['PH_EYEBROW']   = fx_escape(isset($h['eyebrow'])   ? $h['eyebrow']   : '');
         $s['PH_HEADING_1'] = fx_escape(isset($h['heading_1']) ? $h['heading_1'] : '');
         $s['PH_HEADING_2'] = fx_escape(isset($h['heading_2']) ? $h['heading_2'] : '');
-        $s['PH_SUBTITLE']  = fx_escape(isset($h['subtitle'])  ? $h['subtitle']  : '');
+        $s['PH_SUBTITLE']  = fx_rich(isset($h['subtitle'])  ? $h['subtitle']  : '');
 
         $g = isset($page['port_grid']) ? $page['port_grid'] : array();
         for ($i = 1; $i <= 9; $i++) {
             $s["PG_CARD_{$i}_IMAGE_URL"] = fx_asset_url(isset($g["card_{$i}_image"]) ? $g["card_{$i}_image"] : '');
             $s["PG_CARD_{$i}_TAG"]       = fx_escape(isset($g["card_{$i}_tag"])   ? $g["card_{$i}_tag"]   : '');
             $s["PG_CARD_{$i}_TITLE"]     = fx_escape(isset($g["card_{$i}_title"]) ? $g["card_{$i}_title"] : '');
-            $s["PG_CARD_{$i}_DESC"]      = fx_escape(isset($g["card_{$i}_desc"])  ? $g["card_{$i}_desc"]  : '');
+            $s["PG_CARD_{$i}_DESC"]      = fx_rich(isset($g["card_{$i}_desc"])  ? $g["card_{$i}_desc"]  : '');
         }
     }
 
@@ -565,7 +565,7 @@ function fx_build_substitutions($page_id, $content) {
         $s['PP_INTRO_EYEBROW']        = fx_escape(isset($i['eyebrow'])        ? $i['eyebrow']        : '');
         $s['PP_INTRO_HEADING_1']      = fx_escape(isset($i['heading_1'])      ? $i['heading_1']      : '');
         $s['PP_INTRO_HEADING_ACCENT'] = fx_escape(isset($i['heading_accent']) ? $i['heading_accent'] : '');
-        $s['PP_INTRO_SUBTITLE']       = fx_escape(isset($i['subtitle'])       ? $i['subtitle']       : '');
+        $s['PP_INTRO_SUBTITLE']       = fx_rich(isset($i['subtitle'])       ? $i['subtitle']       : '');
 
         // Sticky sub-nav labels
         $nv = isset($page['product_nav']) ? $page['product_nav'] : array();
@@ -758,7 +758,7 @@ function fx_build_substitutions($page_id, $content) {
             $addr = isset($l["loc_{$n}_addr"]) ? $l["loc_{$n}_addr"] : '';
             // Normalise Windows/Mac newlines to \n, then escape, then swap.
             $addr = str_replace(array("\r\n", "\r"), "\n", $addr);
-            $addr_escaped = fx_escape($addr);
+            $addr_escaped = fx_markdown_to_html($addr);
             $s["CT_LOC{$n}_ADDR_HTML"] = str_replace("\n", "<br/>\n                ", $addr_escaped);
             $s["CT_LOC{$n}_MAPS_URL"]  = fx_escape(isset($l["loc_{$n}_maps_url"]) ? $l["loc_{$n}_maps_url"] : '#');
         }
