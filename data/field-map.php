@@ -682,8 +682,8 @@ return array(
                 ),
                 // Gallery — 5 slides
                 fx_gallery_fields(10),
-                // Features — 8 items
-                fx_feature_fields(8),
+                // Features — 10 items (same for every product)
+                fx_feature_fields(10),
                 // Spec rows — 5
                 fx_spec_fields(8),
                 // Diagram — single video
@@ -710,7 +710,7 @@ return array(
                     'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','help'=>'Press Enter where you want a new line.','rows'=>4,'max'=>600),
                 ),
                 fx_gallery_fields(10),
-                fx_feature_fields(7),
+                fx_feature_fields(10),
                 fx_spec_fields(8),
                 array(
                     'diagram_title'      => array('type'=>'text','group'=>'Diagram band','label'=>'Diagram title','max'=>120),
@@ -760,7 +760,7 @@ return array(
                     'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','help'=>'Press Enter where you want a new line.','rows'=>5,'max'=>800),
                 ),
                 fx_gallery_fields(10),
-                fx_feature_fields(6),  // Power section uses "Key Capabilities" label
+                fx_feature_fields(10),  // Power section uses "Key Capabilities" label
                 fx_spec_fields(8)
             ),
         ),
@@ -780,7 +780,7 @@ return array(
                     'desc'          => array('type'=>'textarea','group'=>'Content panel','label'=>'Description','help'=>'Press Enter where you want a new line.','rows'=>4,'max'=>800),
                 ),
                 fx_gallery_fields(10),
-                fx_feature_fields(6),
+                fx_feature_fields(10),
                 fx_spec_fields(8),
                 // Paired diagram: title + two labelled videos
                 array(

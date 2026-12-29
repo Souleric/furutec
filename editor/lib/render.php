@@ -596,11 +596,11 @@ function fx_build_substitutions($page_id, $content) {
         // when the gallery HTML is built below, so a section can use 3 images
         // or 10 without any template change.
         $product_blocks = array(
-            array('key'=>'product_indoor',     'prefix'=>'PP_IN_',  'slides'=>10, 'features'=>8,  'specs'=>8, 'diagram'=>'single'),
-            array('key'=>'product_outdoor',    'prefix'=>'PP_OUT_', 'slides'=>10, 'features'=>7,  'specs'=>8, 'diagram'=>'single'),
+            array('key'=>'product_indoor',     'prefix'=>'PP_IN_',  'slides'=>10, 'features'=>10, 'specs'=>8, 'diagram'=>'single'),
+            array('key'=>'product_outdoor',    'prefix'=>'PP_OUT_', 'slides'=>10, 'features'=>10, 'specs'=>8, 'diagram'=>'single'),
             array('key'=>'product_datacenter', 'prefix'=>'PP_DC_',  'slides'=>10, 'features'=>10, 'specs'=>8, 'diagram'=>'single'),
-            array('key'=>'product_power',      'prefix'=>'PP_PW_',  'slides'=>10, 'features'=>6,  'specs'=>8, 'diagram'=>'none'),
-            array('key'=>'product_lighting',   'prefix'=>'PP_LT_',  'slides'=>10, 'features'=>6,  'specs'=>8, 'diagram'=>'paired'),
+            array('key'=>'product_power',      'prefix'=>'PP_PW_',  'slides'=>10, 'features'=>10, 'specs'=>8, 'diagram'=>'none'),
+            array('key'=>'product_lighting',   'prefix'=>'PP_LT_',  'slides'=>10, 'features'=>10, 'specs'=>8, 'diagram'=>'paired'),
         );
         foreach ($product_blocks as $b) {
             $p  = isset($page[$b['key']]) ? $page[$b['key']] : array();
