@@ -114,9 +114,9 @@ a:hover { text-decoration: underline; }
 }
 .fx-hint {
     display: block; margin-top: 6px;
-    font-size: 13px; color: var(--fx-ink-muted); line-height: 1.5;
+    font-size: 11.5px; color: var(--fx-ink-muted); line-height: 1.45;
 }
-.fx-hint code { background: #EEEEF3; padding: 1px 4px; border-radius: 3px; font-size: 12.5px; }
+.fx-hint code { background: #EEEEF3; padding: 1px 4px; border-radius: 3px; font-size: 11px; }
 
 /* ---- App shell ---- */
 .fx-body { overflow: hidden; }

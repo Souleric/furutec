@@ -707,7 +707,7 @@ function fx_build_substitutions($page_id, $content) {
                            . '<span class="value">' . $valHtml . '</span></div>';
             }
             $s[$px.'SPEC_BLOCK_HTML'] = ($specFilled === 0) ? ''
-                : '<div class="ps-content-section-label">' . fx_escape((isset($p['spec_heading']) && trim((string)$p['spec_heading']) !== '') ? $p['spec_heading'] : 'Technical Specification') . '</div>'
+                : '<div class="ps-content-section-label">' . fx_markdown_to_html((isset($p['spec_heading']) && trim((string)$p['spec_heading']) !== '') ? $p['spec_heading'] : 'Technical Specification') . '</div>'
                 . '<div class="ps-spec-rows">' . $specRows . '</div>'
                 . '<div class="ps-content-divider"></div>';
             if ($b['diagram'] === 'single') {
@@ -802,6 +802,52 @@ function fx_js_string($s) {
 }
 
 /**
+ * Fill the {{TOKENS}} of a template.  A plain-text value that carries
+ * **bold** markers (titles, headings, labels) gets <strong> where the token
+ * sits in visible text.  Where it sits inside a tag attribute or a
+ * <script>/<style>/<title>/<textarea> block the markers are just removed,
+ * so they never show as asterisks and never break the markup.  Values that
+ * already contain HTML were built by their own code and are left alone.
+ */
+function fx_fill_template($template, $map) {
+    if (!preg_match_all('/\{\{[A-Z0-9_]+\}\}/', $template, $m, PREG_OFFSET_CAPTURE)) {
+        return strtr($template, $map);
+    }
+    $out = '';
+    $pos = 0;
+    foreach ($m[0] as $hit) {
+        $tok = $hit[0];
+        $at  = $hit[1];
+        $out .= substr($template, $pos, $at - $pos);
+        $pos = $at + strlen($tok);
+        if (!array_key_exists($tok, $map)) { $out .= $tok; continue; }
+        $v = (string)$map[$tok];
+        if (strpos($v, '**') !== false && strpos($v, '<') === false) {
+            $before = substr($template, 0, $at);
+            $lt = strrpos($before, '<');
+            $gt = strrpos($before, '>');
+            $inTag = ($lt !== false && ($gt === false || $lt > $gt));
+            $inRaw = false;
+            if (!$inTag) {
+                foreach (array('script', 'style', 'title', 'textarea') as $el) {
+                    $open  = strripos($before, '<' . $el);
+                    $close = strripos($before, '</' . $el);
+                    if ($open !== false && ($close === false || $open > $close)) { $inRaw = true; break; }
+                }
+            }
+            if ($inTag || $inRaw) {
+                $v = preg_replace('/\*\*(.+?)\*\*/s', '$1', $v);
+            } else {
+                $v = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $v);
+            }
+        }
+        $out .= $v;
+    }
+    $out .= substr($template, $pos);
+    return strtr($out, $map);
+}
+
+/**
  * Render a specific page.
  * Returns HTML string on success, null on failure (with error messages
  * pushed into $errors_out).
@@ -823,7 +869,7 @@ function fx_render_page($page_id, $content, &$errors_out = null) {
     $subs = fx_build_substitutions($page_id, $content);
     $map = array();
     foreach ($subs as $k => $v) $map['{{' . $k . '}}'] = $v;
-    $rendered = strtr($template, $map);
+    $rendered = fx_fill_template($template, $map);
 
     // Strip empty feature/list items so the CSS tick (::before) doesn't render
     // for placeholders the editor left blank.  The pattern `<li><span></span></li>`
